@@ -1,0 +1,121 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:MauiApp3.ViewModels"
+             xmlns:converters="clr-namespace:MauiApp3.Converters"
+             x:Class="MauiApp3.MainPage"
+             x:Name="MainPageRef">
+
+    <ContentPage.BindingContext>
+        <viewmodels:TasksViewModel />
+    </ContentPage.BindingContext>
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:CompletedToTextDecorationConverter x:Key="CompletedConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
+
+            <!-- Title -->
+            <Label Text="MY TASKS" 
+                   FontSize="32" 
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center"
+                   Margin="0,0,0,20"/>
+
+            <!-- Input Section -->
+            <Frame BorderColor="LightGray" 
+                   CornerRadius="10" 
+                   Padding="15">
+                <VerticalStackLayout Spacing="10">
+                    <Entry x:Name="TaskEntry"
+                           Placeholder="Enter task name..."
+                           Text="{Binding NewTaskTitle, Mode=TwoWay}"
+                           FontSize="16"/>
+
+                    <Button Text="Add Task"
+                            Command="{Binding AddTaskCommand}"
+                            BackgroundColor="#2196F3"
+                            TextColor="White"
+                            CornerRadius="5"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Task List -->
+            <Label Text="Tasks" 
+                   FontSize="20" 
+                   FontAttributes="Bold"
+                   Margin="0,10,0,5"/>
+
+            <CollectionView ItemsSource="{Binding Tasks}"
+                            SelectedItem="{Binding SelectedTask, Mode=OneWayToSource}"
+                            SelectionMode="Single"
+                            MinimumHeightRequest="200">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Frame Padding="10" 
+                               Margin="0,5"
+                               BorderColor="LightGray"
+                               CornerRadius="8">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <CheckBox Grid.Column="0"
+                                  IsChecked="{Binding IsCompleted, Mode=TwoWay}"
+                                  VerticalOptions="Center"/>
+
+                                <Label Grid.Column="1"
+                                   Text="{Binding Title}"
+                                   TextDecorations="{Binding IsCompleted, Converter={StaticResource CompletedConverter}}"
+                                   FontSize="16"
+                                   VerticalOptions="Center"
+                                   Margin="10,0"/>
+
+                                <!-- RelativeSource Binding: Access parent ViewModel from DataTemplate -->
+                                <Button Grid.Column="2"
+                                    Text="Delete"
+                                    FontSize="12"
+                                    BackgroundColor="Red"
+                                    TextColor="White"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:TasksViewModel}}, Path=DeleteTaskCommand}"
+                                    CommandParameter="{Binding .}"
+                                    Padding="10,5"/>    
+                            </Grid>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+                <CollectionView.EmptyView>
+                    <Label Text="No tasks yet. Add one above!"
+                           FontSize="14"
+                           TextColor="Gray"
+                           HorizontalOptions="Center"
+                           Margin="0,20"/>
+                </CollectionView.EmptyView>
+            </CollectionView>
+
+
+            <!-- Summary Section -->
+            <Frame BorderColor="#2196F3" 
+                   CornerRadius="10" 
+                   Padding="15"
+                   Margin="0,10,0,0"
+                   BackgroundColor="Blue">
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="Summary" 
+                           FontSize="18" 
+                           FontAttributes="Bold"/>
+
+                    <Label Text="{Binding Summary}"
+                           FontSize="14"/>
+
+                    <Label Text="{Binding Source={x:Reference TaskEntry}, Path=Text, StringFormat='Current Input: {0}'}"
+                           FontSize="12"
+                           TextColor="White"/>
+                </VerticalStackLayout>
+            </Frame>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>
